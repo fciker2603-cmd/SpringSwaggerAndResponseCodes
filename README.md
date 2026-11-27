@@ -79,7 +79,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 
 @RestController
-@Tag(name = "Productos", description = "Crear, buscar y administrar productos")
+@Tagname = "Productos", description = "Crear, buscar y administrar productos")
 public class ProductoController {
 
     @GetMapping("producto/{id}")

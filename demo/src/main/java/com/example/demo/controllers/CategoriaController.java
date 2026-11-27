@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,31 +35,31 @@ productoRepo repoProducto;
 
     return repo.save(categoria);
   }
-  @PostMapping("addProductoCategoria/{productId}/{categoriaId}")
-  public Department addcategoria(@PathVariable String productId ,@PathVariable String categoriaId) {
-    Optional<Producto> p = repoProducto.findById(productId);
-    Optional<Department> d = repo.findById(categoriaId);
-    if(d.isPresent())
-    if(p.isPresent()){
-        
-        d.get().getProductos().add(p.get());
-    }
-    return repo.save(d.get());
 
+@PostMapping("addProductoCategoria/{productId}/{categoriaId}")
+public ResponseEntity<Department> addcategoria(@PathVariable String productId, @PathVariable String categoriaId) {
+  Optional<Producto> p = repoProducto.findById(productId);
+  Optional<Department> d = repo.findById(categoriaId);
+  if (p.isEmpty() || d.isEmpty()) {
+    return ResponseEntity.notFound().build();
   }
-  @GetMapping("categoria/producto/{productId}")
-  public Set<Department>  getDepartmentsByProduct(@PathVariable String productId) {
-    Optional<Producto> p = repoProducto.findById(productId);
-    if(p.isPresent()){
-      return  p.get().getDeparments();
-    }
-    return null;
+  d.get().getProductos().add(p.get());
+  return ResponseEntity.ok(repo.save(d.get()));
+}
 
-  }
+
+@GetMapping("categoria/producto/{productId}")
+public ResponseEntity<Set<Department>> getDepartmentsByProduct(@PathVariable String productId) {
+  return repoProducto.findById(productId)
+      .map(p -> ResponseEntity.ok(p.getDeparments()))
+      .orElseGet(() -> ResponseEntity.notFound().build());
+}
 
 @GetMapping("categoria/{id}")
-public Optional<Department> getById(@PathVariable String id) {
-    return repo.findById(id);
+public ResponseEntity<Department> getById(@PathVariable String id) {
+  return repo.findById(id)
+      .map(ResponseEntity::ok)
+      .orElseGet(() -> ResponseEntity.notFound().build());
 }
 
 
